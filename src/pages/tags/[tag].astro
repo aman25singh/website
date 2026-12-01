@@ -39,15 +39,11 @@ const { tag, posts } = Astro.props;
 <style>
   .back {
     font-family: var(--font-mono);
-    font-size: 13px;
+    font-size: var(--text-meta);
     color: var(--muted);
     text-decoration: none;
   }
   .back:hover {
     color: var(--accent);
-  }
-  .page-head h1 {
-    font-size: clamp(2rem, 5vw, 2.8rem);
-    margin: 0.5rem 0 0.4rem;
   }
 </style>

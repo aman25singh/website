@@ -30,10 +30,6 @@ const tags = await getTags();
 </BaseLayout>
 
 <style>
-  .page-head h1 {
-    font-size: clamp(2rem, 5vw, 2.8rem);
-    margin: 0.4rem 0 0.6rem;
-  }
   .cloud {
     display: flex;
     flex-wrap: wrap;
@@ -44,7 +40,7 @@ const tags = await getTags();
   }
   .cloud a {
     font-family: var(--font-mono);
-    font-size: 14px;
+    font-size: var(--text-meta);
     color: var(--muted);
     text-decoration: none;
     padding: 5px 12px;
@@ -59,6 +55,6 @@ const tags = await getTags();
     border-color: var(--accent);
   }
   .cloud span {
-    color: var(--faint);
+    color: var(--muted);
   }
 </style>

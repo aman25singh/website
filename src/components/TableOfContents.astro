@@ -24,14 +24,14 @@ const toc = Astro.props.headings.filter((h) => h.depth === 2 || h.depth === 3);
 
 <style>
   .toc {
-    font-size: 13.5px;
+    font-size: var(--text-meta);
   }
   .toc-title {
     font-family: var(--font-mono);
-    font-size: 11px;
-    letter-spacing: 0.12em;
+    font-size: var(--text-label);
+    letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: var(--faint);
+    color: var(--muted);
     margin: 0 0 0.6rem;
   }
   .toc ul {

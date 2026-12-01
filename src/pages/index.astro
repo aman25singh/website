@@ -121,18 +121,18 @@ const interests = [
     padding: clamp(3rem, 12vh, 7rem) 0 3rem;
   }
   .intro h1 {
-    font-size: clamp(2.4rem, 7vw, 4rem);
+    font-size: var(--text-display);
     margin: 0.6rem 0 1rem;
   }
   .lede {
-    font-size: 1.2rem;
+    font-size: var(--text-lede);
     line-height: 1.7;
     color: var(--muted);
     max-width: 58ch;
     margin: 0 0 1.2rem;
   }
   .interests {
-    color: var(--faint);
+    color: var(--muted);
     max-width: 58ch;
   }
   .interests span {
@@ -155,16 +155,19 @@ const interests = [
     padding-bottom: 0.6rem;
     border-bottom: 1px solid var(--border);
   }
+  /* Section labels share the eyebrow style used across the site. */
   .block-head h2 {
-    font-size: 1.1rem;
     font-family: var(--font-mono);
+    font-size: var(--text-label);
     font-weight: 500;
-    letter-spacing: 0.02em;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
     margin: 0;
   }
   .block-head a {
     font-family: var(--font-mono);
-    font-size: 13px;
+    font-size: var(--text-meta);
     color: var(--muted);
     text-decoration: none;
   }

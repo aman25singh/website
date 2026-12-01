@@ -4,7 +4,7 @@
    ========================================================================= */
 .prose {
   color: var(--ink);
-  font-size: 18px;
+  font-size: var(--text-body);
   line-height: 1.75;
 }
 
@@ -28,11 +28,11 @@
   scroll-margin-top: 5rem;
 }
 .prose h2 {
-  font-size: 1.6rem;
+  font-size: var(--text-h2);
   margin: 2.4rem 0 0.8rem;
 }
 .prose h3 {
-  font-size: 1.28rem;
+  font-size: var(--text-h3);
   margin: 2rem 0 0.6rem;
 }
 .prose h4 {
@@ -52,7 +52,7 @@
 .prose :is(h2, h3, h4) .heading-anchor::after {
   content: "#";
   margin-left: 0.35em;
-  color: var(--faint);
+  color: var(--muted);
   opacity: 0;
   font-family: var(--font-mono);
   font-size: 0.7em;
@@ -79,7 +79,7 @@
   margin: 0.35em 0;
 }
 .prose li::marker {
-  color: var(--faint);
+  color: var(--muted);
 }
 
 .prose blockquote {
@@ -177,7 +177,7 @@
 }
 .prose figcaption {
   text-align: center;
-  color: var(--faint);
+  color: var(--muted);
   font-size: 0.85em;
   margin-top: 0.5rem;
 }

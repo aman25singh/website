@@ -98,7 +98,7 @@ const {
   }
   .draft-banner {
     font-family: var(--font-mono);
-    font-size: 13px;
+    font-size: var(--text-meta);
     color: var(--accent);
     border: 1px dashed var(--accent);
     border-radius: 8px;
@@ -107,7 +107,7 @@ const {
   }
   .back {
     font-family: var(--font-mono);
-    font-size: 13px;
+    font-size: var(--text-meta);
     color: var(--muted);
     text-decoration: none;
   }
@@ -118,11 +118,11 @@ const {
     margin-bottom: 2.5rem;
   }
   .article-head h1 {
-    font-size: clamp(2rem, 5vw, 3rem);
+    font-size: var(--text-title);
     margin: 0.8rem 0 0.6rem;
   }
   .lede {
-    font-size: 1.2rem;
+    font-size: var(--text-lede);
     color: var(--muted);
     max-width: var(--measure);
     margin: 0 0 1rem;
@@ -133,8 +133,8 @@ const {
     align-items: center;
     gap: 8px;
     font-family: var(--font-mono);
-    font-size: 13px;
-    color: var(--faint);
+    font-size: var(--text-meta);
+    color: var(--muted);
   }
   .tags {
     display: flex;
@@ -146,7 +146,7 @@ const {
   }
   .tags a {
     font-family: var(--font-mono);
-    font-size: 13px;
+    font-size: var(--text-meta);
     color: var(--muted);
     text-decoration: none;
   }
