@@ -172,7 +172,7 @@
     // ---------------------------------------------------------------------
     const footer = document.querySelector(".site-footer");
     const DRIFT_BIN = 4; // px per column of snow
-    const DRIFT_MAX = 14; // px: never creeps up into the content
+    const DRIFT_MAX = 28; // px: stays inside the footer's top margin, clear of content
     let drift = new Float32Array(0);
     type Landed = { x: number; spin: number; size: number; color: ColorName; age: number };
     const landed: Landed[] = [];
@@ -287,22 +287,26 @@
     // ---------------------------------------------------------------------
     function winter(now: number, dt: number) {
       const ground = groundY();
-      for (let i = 0; i < drift.length; i++) drift[i] = Math.max(0, drift[i] - 0.00015 * dt);
+      for (let i = 0; i < drift.length; i++) drift[i] = Math.max(0, drift[i] - 0.00002 * dt);
       for (const n of nodes) {
         const prevY = n.y;
         n.y += n.vy * dt;
         n.x += Math.sin(now * 0.0006 * n.sway + n.phase) * 0.012 * n.sway * dt;
         n.spin += n.spinRate * 0.25 * dt;
         nudgeFromMouse(n, dt, 0.12);
-        if (ground !== null && n.x >= 0 && n.x < W) {
-          const b = Math.floor(n.x / DRIFT_BIN) + 1;
+        if (ground !== null) {
+          const b = Math.min(drift.length - 2, Math.max(1, Math.floor(n.x / DRIFT_BIN) + 1));
           const surface = ground - drift[b];
-          if (prevY < surface && n.y >= surface) {
-            // Settle into the drift, spreading a little to the neighbours.
-            const add = n.r * 0.35;
-            drift[b] = Math.min(DRIFT_MAX, drift[b] + add);
-            drift[b - 1] = Math.min(DRIFT_MAX, drift[b - 1] + add * 0.5);
-            drift[b + 1] = Math.min(DRIFT_MAX, drift[b + 1] + add * 0.5);
+          // Nothing falls through the ground: a flake that just arrived settles
+          // into the drift; one already below it (e.g. the footer scrolled up
+          // past it) quietly starts again at the top.
+          if (n.y >= surface) {
+            if (prevY < surface) {
+              const add = n.r * 0.8;
+              drift[b] = Math.min(DRIFT_MAX, drift[b] + add);
+              drift[b - 1] = Math.min(DRIFT_MAX, drift[b - 1] + add * 0.5);
+              drift[b + 1] = Math.min(DRIFT_MAX, drift[b + 1] + add * 0.5);
+            }
             Object.assign(n, makeNode(-12));
           }
         }
@@ -499,15 +503,18 @@
         n.x += (Math.sin(now * 0.0005 * n.sway + n.phase) * 0.03 * n.sway + 0.01) * dt;
         n.spin += n.spinRate * dt;
         nudgeFromMouse(n, dt, 0.15);
-        if (ground !== null && prevY < ground && n.y >= ground && n.x >= 0 && n.x < W) {
-          landed.push({
-            x: n.x,
-            spin: (Math.random() - 0.5) * 0.6, // lying roughly flat
-            size: 2 + n.r * 1.3,
-            color: n.color,
-            age: 0,
-          });
-          if (landed.length > LANDED_MAX) landed.shift();
+        if (ground !== null && n.y >= ground) {
+          // Same rule as snow: land if it just arrived, otherwise start over.
+          if (prevY < ground && n.x >= 0 && n.x < W) {
+            landed.push({
+              x: n.x,
+              spin: (Math.random() - 0.5) * 0.6, // lying roughly flat
+              size: 2 + n.r * 1.3,
+              color: n.color,
+              age: 0,
+            });
+            if (landed.length > LANDED_MAX) landed.shift();
+          }
           Object.assign(n, makeNode(-10));
         }
         if (n.y > H + 10) Object.assign(n, makeNode(-10));
