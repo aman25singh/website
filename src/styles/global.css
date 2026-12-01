@@ -19,6 +19,9 @@
   --dots: rgba(88, 110, 117, 0.2);
   --dots-link: rgba(108, 113, 196, 0.32);
   --dots-glow: rgba(108, 113, 196, 0.55);
+  /* Winter snowfall: Solarized blue, since white flakes vanish on cream. */
+  --snow: rgba(38, 139, 210, 0.3);
+  --snow-glow: rgba(38, 139, 210, 0.7);
 
   --accent: #5b5fb0; /* Solarized violet, darkened slightly for 5:1 link contrast */
   --accent-soft: #6c71c4; /* Solarized violet */
@@ -64,6 +67,8 @@
   --dots: rgba(233, 230, 239, 0.14);
   --dots-link: rgba(179, 163, 238, 0.28);
   --dots-glow: rgba(179, 163, 238, 0.5);
+  --snow: rgba(233, 230, 239, 0.42);
+  --snow-glow: rgba(255, 255, 255, 0.9);
 
   --accent: #b3a3ee;
   --accent-soft: #c7bbf3;
@@ -88,6 +93,8 @@
     --dots: rgba(233, 230, 239, 0.14);
     --dots-link: rgba(179, 163, 238, 0.28);
     --dots-glow: rgba(179, 163, 238, 0.5);
+    --snow: rgba(233, 230, 239, 0.42);
+    --snow-glow: rgba(255, 255, 255, 0.9);
     --accent: #b3a3ee;
     --accent-soft: #c7bbf3;
     --accent-contrast: #14131a;

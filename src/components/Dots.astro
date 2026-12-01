@@ -41,10 +41,23 @@
         DOT: s.getPropertyValue("--dots").trim() || "rgba(88,110,117,0.2)",
         LINK: s.getPropertyValue("--dots-link").trim() || "rgba(108,113,196,0.32)",
         GLOW: s.getPropertyValue("--dots-glow").trim() || "rgba(108,113,196,0.55)",
+        SNOW: s.getPropertyValue("--snow").trim() || "rgba(38,139,210,0.3)",
+        SNOW_GLOW: s.getPropertyValue("--snow-glow").trim() || "rgba(38,139,210,0.7)",
       };
     }
-    let { DOT, LINK, GLOW } = readVars();
-    const refreshVars = () => ({ DOT, LINK, GLOW } = readVars());
+    let { DOT, LINK, GLOW, SNOW, SNOW_GLOW } = readVars();
+    const refreshVars = () => ({ DOT, LINK, GLOW, SNOW, SNOW_GLOW } = readVars());
+
+    // Seasonal presets. The visitor's own date picks one; `?season=winter`
+    // (or `?season=none`) overrides it for previewing.
+    type Season = "none" | "winter";
+    function pickSeason(): Season {
+      const forced = new URLSearchParams(location.search).get("season");
+      if (forced === "winter" || forced === "none") return forced;
+      const month = new Date().getMonth(); // 0 = January
+      return month === 11 || month <= 1 ? "winter" : "none";
+    }
+    const SEASON = pickSeason();
 
     const BASE_SPEED = 0.09;
     const LINK_DIST = 140;
@@ -52,13 +65,36 @@
     const MOUSE_PAD = 2;
     const GLOW_RADIUS = 200;
 
-    type Node = { x: number; y: number; a: number };
+    // a: heading (network). r/vy/phase/sway: flake size, fall speed and drift (winter).
+    type Node = {
+      x: number;
+      y: number;
+      a: number;
+      r: number;
+      vy: number;
+      phase: number;
+      sway: number;
+    };
     let nodes: Node[] = [];
     let last = performance.now();
     let COUNT = 120,
       W = 0,
       H = 0;
     const mouse = { x: -9999, y: -9999 };
+
+    function makeNode(y = Math.random() * H): Node {
+      // Bigger flakes fall faster, which reads as depth.
+      const depth = Math.random() ** 1.6;
+      return {
+        x: Math.random() * W,
+        y,
+        a: Math.random() * Math.PI * 2,
+        r: 1 + depth * 2.4,
+        vy: 0.018 + depth * 0.045,
+        phase: Math.random() * Math.PI * 2,
+        sway: 0.6 + Math.random() * 1.4,
+      };
+    }
 
     function resize() {
       W = window.innerWidth;
@@ -68,15 +104,11 @@
       canvas!.style.width = W + "px";
       canvas!.style.height = H + "px";
       ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
-      COUNT = Math.max(60, Math.min(180, Math.floor((W * H) / 9000)));
+      const area = SEASON === "winter" ? 11000 : 9000;
+      COUNT = Math.max(60, Math.min(180, Math.floor((W * H) / area)));
       const need = COUNT - nodes.length;
       if (need > 0) {
-        for (let i = 0; i < need; i++)
-          nodes.push({
-            x: Math.random() * W,
-            y: Math.random() * H,
-            a: Math.random() * Math.PI * 2,
-          });
+        for (let i = 0; i < need; i++) nodes.push(makeNode());
       } else if (need < 0) {
         nodes.length = COUNT;
       }
@@ -113,10 +145,48 @@
     }
     const mdist = (n: Node) => Math.hypot(n.x - mouse.x, n.y - mouse.y);
 
+    // Winter: flakes fall and sway; the cursor nudges them aside and lights
+    // up the ones nearby. No links, so it reads as snow rather than a network.
+    function winter(now: number, dt: number) {
+      for (const n of nodes) {
+        n.y += n.vy * dt;
+        n.x += Math.sin(now * 0.0006 * n.sway + n.phase) * 0.012 * n.sway * dt;
+        const dx = n.x - mouse.x,
+          dy = n.y - mouse.y;
+        const d = Math.hypot(dx, dy);
+        if (d < MOUSE_RADIUS && d > 0.0001) {
+          const push = (1 - d / MOUSE_RADIUS) * 0.12 * dt;
+          n.x += (dx / d) * push;
+          n.y += (dy / d) * push;
+        }
+        if (n.y > H + 6) Object.assign(n, makeNode(-6));
+        if (n.x < -6) n.x += W + 12;
+        if (n.x > W + 6) n.x -= W + 12;
+      }
+      for (const n of nodes) {
+        const md = mdist(n);
+        const t = md < GLOW_RADIUS ? 1 - md / GLOW_RADIUS : 0;
+        ctx!.fillStyle = t > 0 ? SNOW_GLOW : SNOW;
+        // Nearer (bigger) flakes are a little more opaque.
+        ctx!.globalAlpha = Math.min(1, 0.55 + (n.r - 1) * 0.2 + t * 0.6);
+        ctx!.beginPath();
+        ctx!.arc(n.x, n.y, n.r + t * 0.8, 0, Math.PI * 2);
+        ctx!.fill();
+      }
+      ctx!.globalAlpha = 1;
+    }
+
     function frame(now: number) {
       const dt = Math.min(50, now - last);
       last = now;
       ctx!.clearRect(0, 0, W, H);
+
+      if (SEASON === "winter") {
+        winter(now, dt);
+        if (!document.hidden) requestAnimationFrame(frame);
+        else setTimeout(() => requestAnimationFrame(frame), 200);
+        return;
+      }
 
       for (const n of nodes) {
         n.x += Math.cos(n.a) * BASE_SPEED * dt;
