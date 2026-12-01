@@ -10,7 +10,20 @@ const section = ["/writing", "/tags"].includes(seg) ? "/notebook" : seg;
 <header class="site-header">
   <div class="header-inner wrap">
     <a href="/" class="brand" aria-label={`${site.title} (home)`}>
-      <img src="/assets/logo.webp" alt="" width="32" height="32" class="brand-logo" />
+      <img
+        src="/assets/logo-mark-light.webp"
+        alt=""
+        width="38"
+        height="40"
+        class="brand-logo theme-light-only"
+      />
+      <img
+        src="/assets/logo-mark-dark.webp"
+        alt=""
+        width="38"
+        height="40"
+        class="brand-logo theme-dark-only"
+      />
       <span>{site.title}</span>
     </a>
 
@@ -61,7 +74,9 @@ const section = ["/writing", "/tags"].includes(seg) ? "/notebook" : seg;
     text-decoration: none;
   }
   .brand-logo {
-    border-radius: 7px;
+    display: block;
+    width: 38px;
+    height: 40px;
   }
   .nav {
     display: flex;

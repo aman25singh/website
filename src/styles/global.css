@@ -202,6 +202,25 @@ main {
   color: var(--muted);
 }
 
+/* Images with a light and a dark variant: show the one matching the theme. */
+.theme-dark-only {
+  display: none !important;
+}
+:root[data-theme="dark"] .theme-light-only {
+  display: none !important;
+}
+:root[data-theme="dark"] .theme-dark-only {
+  display: block !important;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .theme-light-only {
+    display: none !important;
+  }
+  :root:not([data-theme="light"]) .theme-dark-only {
+    display: block !important;
+  }
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;

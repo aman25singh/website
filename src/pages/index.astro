@@ -20,23 +20,42 @@ const interests = [
 
 <BaseLayout title={site.title} description={site.description}>
   <section class="intro">
-    <div class="prose-wrap">
-      <p class="eyebrow">{site.tagline}</p>
-      <h1>Ideas, left to ferment.</h1>
-      <p class="lede">
-        I'm {site.author}. This is my corner of the internet, where I think out loud about software,
-        systems, and the things I'm learning. Part publication, part laboratory, kept deliberately
-        plain so the writing does the work.
-      </p>
-      <p class="interests">
-        Currently interested in{" "}
-        {interests.map((t, i) => (
-          <>
-            <span>{t}</span>
-            {i < interests.length - 1 ? ", " : "."}
-          </>
-        ))}
-      </p>
+    <div class="prose-wrap hero">
+      <div class="hero-logo">
+        <img
+          src="/assets/logo-hero-light.webp"
+          alt="The Cognitive Kombucha logo: a calm face whose open head is a bowl of bubbling purple kombucha, with a brainwave rising above it."
+          width="280"
+          height="280"
+          fetchpriority="high"
+          class="theme-light-only"
+        />
+        <img
+          src="/assets/logo-hero-dark.webp"
+          alt="The Cognitive Kombucha logo: a calm face whose open head is a bowl of bubbling purple kombucha, with a brainwave rising above it."
+          width="280"
+          height="280"
+          class="theme-dark-only"
+        />
+      </div>
+      <div class="hero-text">
+        <p class="eyebrow">{site.tagline}</p>
+        <h1>Ideas, left to ferment.</h1>
+        <p class="lede">
+          I'm {site.author}. This is my corner of the internet, where I think out loud about
+          software, systems, and the things I'm learning. Part publication, part laboratory, kept
+          deliberately plain so the writing does the work.
+        </p>
+        <p class="interests">
+          Currently interested in{" "}
+          {interests.map((t, i) => (
+            <>
+              <span>{t}</span>
+              {i < interests.length - 1 ? ", " : "."}
+            </>
+          ))}
+        </p>
+      </div>
     </div>
   </section>
 
@@ -66,6 +85,36 @@ const interests = [
 </BaseLayout>
 
 <style>
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 240px;
+    grid-template-areas: "text logo";
+    align-items: center;
+    gap: 2rem;
+  }
+  .hero-text {
+    grid-area: text;
+  }
+  .hero-logo {
+    grid-area: logo;
+  }
+  .hero-logo img {
+    width: 100%;
+    height: auto;
+  }
+  @media (max-width: 720px) {
+    .hero {
+      grid-template-columns: 1fr;
+      grid-template-areas:
+        "logo"
+        "text";
+      gap: 0.5rem;
+    }
+    .hero-logo {
+      width: min(220px, 60vw);
+      justify-self: center;
+    }
+  }
   .intro {
     position: relative;
     z-index: 1;
