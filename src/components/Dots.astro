@@ -38,9 +38,9 @@
     function readVars() {
       const s = getComputedStyle(document.documentElement);
       return {
-        DOT: s.getPropertyValue("--dots").trim() || "rgba(42,39,37,0.16)",
-        LINK: s.getPropertyValue("--dots-link").trim() || "rgba(109,91,181,0.32)",
-        GLOW: s.getPropertyValue("--dots-glow").trim() || "rgba(109,91,181,0.55)",
+        DOT: s.getPropertyValue("--dots").trim() || "rgba(88,110,117,0.2)",
+        LINK: s.getPropertyValue("--dots-link").trim() || "rgba(108,113,196,0.32)",
+        GLOW: s.getPropertyValue("--dots-glow").trim() || "rgba(108,113,196,0.55)",
       };
     }
     let { DOT, LINK, GLOW } = readVars();

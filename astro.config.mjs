@@ -55,7 +55,7 @@ export default defineConfig({
     // Shiki ships with Astro, so no client JS is needed; highlighting happens at build time.
     shikiConfig: {
       themes: {
-        light: "github-light",
+        light: "solarized-light",
         dark: "github-dark",
       },
       wrap: false,

@@ -1,28 +1,29 @@
 /* =========================================================================
    Design tokens
-   Light palette carried over from the original site (warm cream + lavender).
+   Light palette is Solarized Light (as in the VS Code theme), with text and
+   accent shades chosen to keep WCAG AA contrast on the base3 background.
    A calm dark palette is provided for prefers-color-scheme + manual toggle.
    ========================================================================= */
 :root {
   color-scheme: light;
 
-  --bg: #f6f1e9;
-  --bg-fallback: #f6f1e9;
-  --bg-soft: #efe9df; /* subtle panels / code blocks */
-  --bg-code: #f2ede4;
+  --bg: #fdf6e3; /* Solarized base3 */
+  --bg-fallback: #fdf6e3;
+  --bg-soft: #eee8d5; /* base2: subtle panels */
+  --bg-code: #f9f1da; /* just off base3, so Solarized code colours keep their contrast */
 
-  --ink: #2a2725; /* primary text */
-  --muted: #6f6a63; /* secondary text */
-  --faint: #716b64; /* metadata, with readable contrast */
-  --border: #e3dbcd;
+  --ink: #073642; /* base02: primary text (12:1) */
+  --muted: #586e75; /* base01: secondary text (5:1) */
+  --faint: #586e75; /* base01: metadata, with readable contrast */
+  --border: #e4dcc4;
 
-  --dots: rgba(42, 39, 37, 0.16);
-  --dots-link: rgba(109, 91, 181, 0.32);
-  --dots-glow: rgba(109, 91, 181, 0.55);
+  --dots: rgba(88, 110, 117, 0.2);
+  --dots-link: rgba(108, 113, 196, 0.32);
+  --dots-glow: rgba(108, 113, 196, 0.55);
 
-  --accent: #6d5bb5; /* purple/lavender from the logo */
-  --accent-soft: #8574c9;
-  --accent-contrast: #ffffff;
+  --accent: #5b5fb0; /* Solarized violet, darkened slightly for 5:1 link contrast */
+  --accent-soft: #6c71c4; /* Solarized violet */
+  --accent-contrast: #fdf6e3;
 
   --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   --font-serif: "Fraunces", ui-serif, Georgia, "Times New Roman", serif;
@@ -33,7 +34,7 @@
   --page-wide: 1080px; /* header / wide layouts */
 
   --radius: 10px;
-  --shadow: 0 1px 2px rgba(42, 39, 37, 0.04), 0 6px 24px rgba(42, 39, 37, 0.05);
+  --shadow: 0 1px 2px rgba(0, 43, 54, 0.04), 0 6px 24px rgba(0, 43, 54, 0.05);
 }
 
 :root[data-theme="dark"] {
