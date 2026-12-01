@@ -21,7 +21,7 @@ await writeFile(
 const card = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
   <rect width="1200" height="630" fill="#f6f1e9"/>
   <rect x="64" y="68" width="8" height="494" rx="4" fill="#6d5bb5"/>
-  <text x="112" y="145" font-family="Arial, sans-serif" font-size="23" letter-spacing="4" fill="#6d5bb5">NOTES &amp; PROJECTS</text>
+  <text x="112" y="145" font-family="Arial, sans-serif" font-size="23" letter-spacing="4" fill="#6d5bb5">NOTES</text>
   <text x="108" y="280" font-family="Georgia, serif" font-size="76" fill="#2a2725">The Cognitive</text>
   <text x="108" y="370" font-family="Georgia, serif" font-size="76" fill="#2a2725">Kombucha</text>
   <text x="112" y="461" font-family="Arial, sans-serif" font-size="29" fill="#6f6a63">Ideas, left to ferment. By Aman.</text>

@@ -113,7 +113,7 @@ export async function validateOutput(root, entries = [], origin = site.url) {
     )
   ).join("\n");
   for (const entry of entries) {
-    const route = `/${entry.collection === "blog" ? "writing" : "projects"}/${entry.data.slug ?? deriveSlug(entry.id)}`;
+    const route = `/writing/${entry.data.slug ?? deriveSlug(entry.id)}`;
     const generated = await isFile(join(root, route.slice(1), "index.html"));
     const syndicated =
       syndication.includes(`${origin}${route}<`) || syndication.includes(`${origin}${route}/<`);

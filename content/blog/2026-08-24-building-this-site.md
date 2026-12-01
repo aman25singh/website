@@ -7,6 +7,7 @@ tags:
   - engineering
   - web
   - meta
+  - project
 published: true
 featured: true
 slug: "building-this-site"

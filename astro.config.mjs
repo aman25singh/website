@@ -45,6 +45,11 @@ export default defineConfig({
   // Optional output directory for isolated local verification.
   outDir: process.env.ASTRO_OUT_DIR || undefined,
   trailingSlash: "ignore",
+  // The notebook is a single list now; keep the old filter URLs working.
+  redirects: {
+    "/writing": "/notebook",
+    "/projects": "/notebook",
+  },
   integrations: [sitemap({ filter: (page) => !page.endsWith("/404/") && !page.endsWith("/404") })],
   markdown: {
     // Shiki ships with Astro, so no client JS is needed; highlighting happens at build time.

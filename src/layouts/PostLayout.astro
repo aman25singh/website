@@ -14,7 +14,6 @@ interface Props {
   updated?: Date;
   tags: string[];
   readingTime?: string;
-  project?: { status: string; repo?: string; url?: string };
   headings: MarkdownHeading[];
   image?: string;
   isDraft?: boolean;
@@ -29,7 +28,6 @@ const {
   updated,
   tags,
   readingTime,
-  project,
   headings,
   image,
   isDraft = false,
@@ -67,21 +65,9 @@ const {
             <span>{readingTime}</span>
           </>
         )}
-        {project && (
-          <>
-            <span aria-hidden="true">·</span>
-            <span>Project · {project.status}</span>
-          </>
-        )}
         {updated && <span aria-hidden="true">·</span>}
         {updated && <span>Updated {formatDate(updated)}</span>}
       </div>
-      {project && (
-        <nav class="project-links" aria-label="Project links">
-          {project.repo && <a href={project.repo}>Repository</a>}
-          {project.url && <a href={project.url}>Live site</a>}
-        </nav>
-      )}
       {tags.length > 0 && (
         <ul class="tags">
           {tags.map((t) => (
@@ -176,12 +162,5 @@ const {
   }
   .article-aside:empty {
     display: none;
-  }
-  .project-links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1rem;
-    margin-top: 0.8rem;
-    font-size: 14px;
   }
 </style>

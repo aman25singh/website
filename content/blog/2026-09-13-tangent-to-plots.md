@@ -9,6 +9,7 @@ tags:
   - mental-math
   - plotting-and-charting
   - goofing-around
+  - project
 published: true
 featured: true
 slug: "tangent-to-plots"

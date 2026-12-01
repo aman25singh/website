@@ -11,7 +11,7 @@ import {
 
 export async function readEntries(root = process.cwd()) {
   const entries = [];
-  for (const collection of ["blog", "projects"]) {
+  for (const collection of ["blog"]) {
     const base = join(root, "content", collection);
     for (const filename of await readdir(base, { recursive: true })) {
       if (!/\.mdx?$/.test(filename)) continue;
@@ -46,7 +46,7 @@ export function validateEntries(entries) {
     routes = new Map();
   for (const entry of entries) {
     const slug = entry.data.slug ?? deriveSlug(entry.id);
-    const route = `/${entry.collection === "blog" ? "writing" : "projects"}/${slug}`;
+    const route = `/writing/${slug}`;
     for (const field of ["featured", "published", "draft"]) {
       if (entry.data[field] !== undefined && typeof entry.data[field] !== "boolean")
         errors.push(`${entry.file}: ${field} must be a boolean`);

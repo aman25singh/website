@@ -5,12 +5,12 @@ import { getTags } from "../../lib/content";
 const tags = await getTags();
 ---
 
-<BaseLayout title="Tags" description="Browse notes and projects by topic.">
+<BaseLayout title="Tags" description="Browse notes by topic.">
   <div class="prose-wrap page">
     <header class="page-head">
       <p class="eyebrow">Index</p>
       <h1>Tags</h1>
-      <p class="muted">Browse notes and projects by topic.</p>
+      <p class="muted">Browse notes by topic.</p>
     </header>
 
     {tags.length === 0 ? (

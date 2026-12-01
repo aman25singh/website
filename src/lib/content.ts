@@ -2,8 +2,7 @@ import { getCollection, type CollectionEntry } from "astro:content";
 import { deriveSlug, filterFeatured, isPublished } from "./content-rules.mjs";
 
 export type BlogPost = CollectionEntry<"blog">;
-export type Project = CollectionEntry<"projects">;
-export type Entry = BlogPost | Project;
+export type Entry = BlogPost;
 
 /**
  * Drafts (`published: false`) are visible while developing so you can preview
@@ -17,7 +16,7 @@ function idToSlug(id: string): string {
 }
 
 /** Canonical URL slug for an entry: explicit frontmatter `slug` wins. */
-export function postSlug(entry: BlogPost | Project): string {
+export function postSlug(entry: BlogPost): string {
   return entry.data.slug ?? idToSlug(entry.id);
 }
 
@@ -38,15 +37,6 @@ export async function getPosts(): Promise<BlogPost[]> {
   return posts.sort(byDateDesc);
 }
 
-/** All publishable projects, newest first. */
-export async function getProjects(): Promise<Project[]> {
-  const projects = await getCollection(
-    "projects",
-    ({ data }) => includeDrafts || isPublished(data),
-  );
-  return projects.sort(byDateDesc);
-}
-
 /** Featured posts among the entries visible in this environment. */
 export async function getFeaturedPosts(): Promise<BlogPost[]> {
   return filterFeatured(await getPosts());
@@ -55,11 +45,11 @@ export async function getFeaturedPosts(): Promise<BlogPost[]> {
 export type TagCount = { tag: string; count: number };
 
 export function entryUrl(entry: Entry): string {
-  return `/${entry.collection === "blog" ? "writing" : "projects"}/${postSlug(entry)}`;
+  return `/writing/${postSlug(entry)}`;
 }
 
 export async function getEntries(): Promise<Entry[]> {
-  return [...(await getPosts()), ...(await getProjects())].sort(
+  return (await getPosts()).sort(
     (a, b) => byDateDesc(a, b) || entryUrl(a).localeCompare(entryUrl(b)),
   );
 }
@@ -76,7 +66,7 @@ export async function getTags(): Promise<TagCount[]> {
     .sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag));
 }
 
-/** Notes and projects carrying a given tag, newest first. */
+/** Notes carrying a given tag, newest first. */
 export async function getPostsByTag(tag: string): Promise<Entry[]> {
   return (await getEntries()).filter((p) => p.data.tags.includes(tag));
 }

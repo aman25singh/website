@@ -10,8 +10,7 @@ import { readEntries, validateEntries } from "./content-check.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 async function main() {
-  const project = process.argv.includes("--project");
-  const collection = project ? "projects" : "blog";
+  const collection = "blog";
   const rl = createInterface({ input, output, terminal: false });
   const lines = rl[Symbol.asyncIterator]();
   const ask = async (prompt) => {
@@ -25,11 +24,8 @@ async function main() {
     const tags = (await ask("Tags (comma-separated): ")).split(",");
     const slug = await ask("Slug [" + slugify(title) + "]: ");
     // Always start as a draft; publishing requires an edit after writing.
-    const status = project
-      ? (await ask("Status (active/maintained/archived/experiment) [active]: ")) || "active"
-      : "active";
     date = new Date().toISOString().slice(0, 10);
-    entry = createEntry({ title, description, tags, slug, project, status, date });
+    entry = createEntry({ title, description, tags, slug, date });
   } finally {
     rl.close();
   }

@@ -21,9 +21,6 @@ test("frontmatter preserves quotes, Windows paths and string tags", () => {
   assert.equal(data.draft, true);
   assert.throws(() => createEntry({ title: "hello", description: "" }));
   assert.throws(() => createEntry({ title: "!!!", description: "summary" }));
-  assert.throws(() =>
-    createEntry({ title: "test", description: "summary", project: true, status: "wrong" }),
-  );
 });
 
 test("publishing, draft, and featured flags are independent", () => {

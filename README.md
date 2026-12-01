@@ -1,6 +1,6 @@
 # The Cognitive Kombucha
 
-Ideas, left to ferment. The personal site of Aman: notes, projects, and things I am learning.
+Ideas, left to ferment. The personal site of Aman: notes and things I am learning.
 
 It is a static Astro site. Content lives in Markdown, Git is the CMS, and GitHub Pages hosts the
 generated site at [thecognitivekombucha.com](https://thecognitivekombucha.com).
@@ -26,15 +26,16 @@ npm run format:check
 `verify` runs the regression tests, validates content, type-checks Astro, builds the production
 site, and checks the generated output.
 
-## Publish a note or project
+## Publish a note
 
 ```sh
 npm run blog:new
-npm run blog:new -- --project
 ```
 
-Entries are stored in `content/blog/` and `content/projects/`. The shared `/notebook` archive has
-Notes and Projects filters. Existing `/writing/` and `/projects/` detail URLs remain stable.
+Notes are stored in `content/blog/` and listed newest first in the `/notebook` archive. Each note
+lives at `/writing/<slug>`; those URLs remain stable. Write about a project as a note tagged
+`project` rather than as a separate entry type. The old `/writing` and `/projects` list URLs
+redirect to `/notebook`.
 
 The scaffolder creates a draft with validated YAML. A minimal note looks like this:
 
@@ -53,14 +54,14 @@ deduplicated. Slugs use lowercase letters, numbers, and hyphens. Duplicate route
 
 `published`, `featured`, and `draft` are optional booleans. They default to `false`; setting
 `published: true` publishes an entry, while `draft: true` keeps it out of production even if
-`published` is true. `featured` only controls the Featured marker and never publishes an entry.
+`published` is true. `featured` lists an entry in the homepage Featured section and never publishes it.
 Unpublished entries and drafts appear in local development but are excluded from production pages,
 RSS, and the sitemap. A draft in a public repository is still public source code, so do not put
 private material in it.
 
 ## Publishing
 
-To publish from GitHub, create or edit a Markdown file under `content/blog/` or `content/projects/`,
+To publish from GitHub, create or edit a Markdown file under `content/blog/`,
 set `published: true` when it is ready, and commit the change to `main`. You can do this in the
 GitHub web editor with **Add file** or **Edit this file**, then **Commit changes**. To publish from
 a Mac, edit the file locally and push the commit to `main`. For an unpublished draft, leave
@@ -84,7 +85,7 @@ site deployment. Dependabot continues to propose weekly dependency and GitHub Ac
 ## Project layout
 
 ```text
-content/              Markdown notes and projects
+content/blog/         Markdown notes
 src/components/       Shared archive, cards, layout, and navigation UI
 src/layouts/          Site and article layouts
 src/lib/              Site metadata and content helpers

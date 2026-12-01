@@ -4,7 +4,7 @@ import ThemeToggle from "./ThemeToggle.astro";
 
 // Active-section highlighting: match the first path segment.
 const seg = "/" + (Astro.url.pathname.split("/").filter(Boolean)[0] ?? "");
-const section = ["/writing", "/projects", "/tags"].includes(seg) ? "/notebook" : seg;
+const section = ["/writing", "/tags"].includes(seg) ? "/notebook" : seg;
 ---
 
 <header class="site-header">

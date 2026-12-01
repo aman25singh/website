@@ -12,7 +12,6 @@ interface Props {
 
 const { post, compact = false, heading: Heading = "h2" } = Astro.props;
 const url = entryUrl(post);
-const project = post.collection === "projects" ? post.data : null;
 const { title, description, date, tags } = post.data;
 ---
 
@@ -23,7 +22,7 @@ const { title, description, date, tags } = post.data;
   <div class="meta">
     <time datetime={isoDate(date)}>{formatDate(date)}</time>
     <span aria-hidden="true">·</span>
-    <span>{project ? `Project \u00b7 ${project.status}` : readingTime(post.body)}</span>
+    <span>{readingTime(post.body)}</span>
     {post.data.featured && <span class="featured">Featured</span>}
   </div>
   <p class="desc">{description}</p>
