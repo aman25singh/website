@@ -9,12 +9,13 @@ const featured = await getFeaturedPosts();
 const recent = (await getEntries()).filter((entry) => !entry.data.featured).slice(0, 5);
 
 // Current areas of interest. Edit freely as focus shifts.
+// Kept in step with "Areas of interest" on the GitHub profile README.
 const interests = [
-  "distributed systems",
-  "cloud infrastructure",
-  "data engineering",
+  "data engineering and distributed computing",
   "quantitative finance",
-  "developer tools",
+  "networking and infrastructure",
+  "digital public infrastructure and technology policy",
+  "open-source software",
 ];
 ---
 
