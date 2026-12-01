@@ -268,19 +268,48 @@
       for (const n of nodes) {
         n.y += n.vy * dt;
         n.x += Math.sin(now * 0.0006 * n.sway + n.phase) * 0.012 * n.sway * dt;
+        n.spin += n.spinRate * 0.25 * dt;
         nudgeFromMouse(n, dt, 0.12);
-        if (n.y > H + 6) Object.assign(n, makeNode(-6));
-        wrap(n, 6);
+        if (n.y > H + 12) Object.assign(n, makeNode(-12));
+        wrap(n, 12);
       }
+      ctx!.lineWidth = 1;
+      ctx!.lineCap = "round";
       for (const n of nodes) {
         const t = nearness(n);
-        ctx!.fillStyle = t > 0 ? C.SNOW_GLOW : C.SNOW;
+        const color = t > 0 ? C.SNOW_GLOW : C.SNOW;
         // Nearer (bigger) flakes are a little more opaque.
         ctx!.globalAlpha = Math.min(1, 0.55 + (n.r - 1) * 0.2 + t * 0.6);
+        if (n.r < 2.2) {
+          // Distant snow: soft round dots.
+          ctx!.fillStyle = color;
+          ctx!.beginPath();
+          ctx!.arc(n.x, n.y, n.r + t * 0.8, 0, Math.PI * 2);
+          ctx!.fill();
+          continue;
+        }
+        // Nearer snow: six-armed crystals that turn slowly as they fall.
+        const arm = n.r * 2.4 + t * 2;
+        ctx!.strokeStyle = color;
         ctx!.beginPath();
-        ctx!.arc(n.x, n.y, n.r + t * 0.8, 0, Math.PI * 2);
-        ctx!.fill();
+        for (let k = 0; k < 6; k++) {
+          const ang = n.spin + (k * Math.PI) / 3;
+          const cx = Math.cos(ang),
+            cy = Math.sin(ang);
+          ctx!.moveTo(n.x, n.y);
+          ctx!.lineTo(n.x + cx * arm, n.y + cy * arm);
+          // A pair of short branches partway along each arm.
+          const bx = n.x + cx * arm * 0.55,
+            by = n.y + cy * arm * 0.55;
+          for (const side of [-1, 1]) {
+            const b = ang + side * 0.8;
+            ctx!.moveTo(bx, by);
+            ctx!.lineTo(bx + Math.cos(b) * arm * 0.32, by + Math.sin(b) * arm * 0.32);
+          }
+        }
+        ctx!.stroke();
       }
+      ctx!.lineCap = "butt";
     }
 
     // ---------------------------------------------------------------------
