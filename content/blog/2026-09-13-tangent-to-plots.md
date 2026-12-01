@@ -1,5 +1,4 @@
 ---
-
 title: "Tangent to Plots"
 description: "How practicing mental math for a trading interview turned into building a game, collecting data, and obsessing over plots."
 date: "2026-09-13"
@@ -13,7 +12,6 @@ tags:
 published: true
 featured: true
 slug: "tangent-to-plots"
-
 ---
 
 ## The Origin

@@ -1,10 +1,12 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import PostCard from "../components/PostCard.astro";
-import { getEntries } from "../lib/content";
+import { getEntries, getFeaturedPosts } from "../lib/content";
 import { site } from "../lib/site";
 
-const recent = (await getEntries()).slice(0, 5);
+const featured = await getFeaturedPosts();
+// Featured posts get their own section, so leave them out of "Latest".
+const recent = (await getEntries()).filter((entry) => !entry.data.featured).slice(0, 5);
 
 // Current areas of interest. Edit freely as focus shifts.
 const interests = [
@@ -39,6 +41,16 @@ const interests = [
   </section>
 
   <div class="prose-wrap sections">
+    {featured.length > 0 && (
+      <section class="block" aria-labelledby="featured-heading">
+        <div class="block-head">
+          <h2 id="featured-heading">Featured</h2>
+        </div>
+        {featured.map((post) => (
+          <PostCard post={post} heading="h3" compact />
+        ))}
+      </section>
+    )}
     <section class="block" aria-labelledby="latest-heading">
       <div class="block-head">
         <h2 id="latest-heading">Latest in the notebook</h2>

@@ -9,6 +9,7 @@ tags:
   - reflections
 published: true
 featured: false
+slug: "the-addiction-of-dreaming"
 ---
 
 I have this problem where I get interested in way too many things. Not just casual interest
