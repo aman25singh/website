@@ -22,6 +22,17 @@
   /* Winter snowfall: Solarized blue, since white flakes vanish on cream. */
   --snow: rgba(38, 139, 210, 0.3);
   --snow-glow: rgba(38, 139, 210, 0.7);
+  /* Spring dandelion seeds: green seed, grey fluff. */
+  --seed: rgba(133, 153, 0, 0.85);
+  --seed-fluff: rgba(88, 110, 117, 0.6);
+  /* Summer night sky: Solarized blue stars on cream. */
+  --star: rgba(38, 139, 210, 0.85);
+  --star-line: rgba(38, 139, 210, 0.38);
+  --shooting-star: rgba(91, 95, 176, 0.95);
+  /* Autumn leaves: Solarized orange, red, yellow. */
+  --leaf-1: rgba(203, 75, 22, 0.4);
+  --leaf-2: rgba(220, 50, 47, 0.32);
+  --leaf-3: rgba(181, 137, 0, 0.42);
 
   --accent: #5b5fb0; /* Solarized violet, darkened slightly for 5:1 link contrast */
   --accent-soft: #6c71c4; /* Solarized violet */
@@ -69,6 +80,14 @@
   --dots-glow: rgba(179, 163, 238, 0.5);
   --snow: rgba(233, 230, 239, 0.42);
   --snow-glow: rgba(255, 255, 255, 0.9);
+  --seed: rgba(170, 196, 40, 0.6);
+  --seed-fluff: rgba(233, 230, 239, 0.4);
+  --star: rgba(253, 246, 227, 0.85);
+  --star-line: rgba(179, 163, 238, 0.22);
+  --shooting-star: rgba(255, 255, 255, 0.95);
+  --leaf-1: rgba(230, 110, 60, 0.55);
+  --leaf-2: rgba(235, 85, 80, 0.45);
+  --leaf-3: rgba(220, 175, 40, 0.55);
 
   --accent: #b3a3ee;
   --accent-soft: #c7bbf3;
@@ -95,6 +114,14 @@
     --dots-glow: rgba(179, 163, 238, 0.5);
     --snow: rgba(233, 230, 239, 0.42);
     --snow-glow: rgba(255, 255, 255, 0.9);
+    --seed: rgba(170, 196, 40, 0.6);
+    --seed-fluff: rgba(233, 230, 239, 0.4);
+    --star: rgba(253, 246, 227, 0.85);
+    --star-line: rgba(179, 163, 238, 0.22);
+    --shooting-star: rgba(255, 255, 255, 0.95);
+    --leaf-1: rgba(230, 110, 60, 0.55);
+    --leaf-2: rgba(235, 85, 80, 0.45);
+    --leaf-3: rgba(220, 175, 40, 0.55);
     --accent: #b3a3ee;
     --accent-soft: #c7bbf3;
     --accent-contrast: #14131a;

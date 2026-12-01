@@ -33,57 +33,97 @@
     if (!ctx) return;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-    // The canvas is transparent: the page background comes from CSS on <body>,
-    // so it can never disagree with the theme. Only the dot colours are read here.
-    function readVars() {
-      const s = getComputedStyle(document.documentElement);
-      return {
-        DOT: s.getPropertyValue("--dots").trim() || "rgba(88,110,117,0.2)",
-        LINK: s.getPropertyValue("--dots-link").trim() || "rgba(108,113,196,0.32)",
-        GLOW: s.getPropertyValue("--dots-glow").trim() || "rgba(108,113,196,0.55)",
-        SNOW: s.getPropertyValue("--snow").trim() || "rgba(38,139,210,0.3)",
-        SNOW_GLOW: s.getPropertyValue("--snow-glow").trim() || "rgba(38,139,210,0.7)",
-      };
-    }
-    let { DOT, LINK, GLOW, SNOW, SNOW_GLOW } = readVars();
-    const refreshVars = () => ({ DOT, LINK, GLOW, SNOW, SNOW_GLOW } = readVars());
-
-    // Seasonal presets. The visitor's own date picks one; `?season=winter`
-    // (or `?season=none`) overrides it for previewing.
-    type Season = "none" | "winter";
+    // ---------------------------------------------------------------------
+    // Season. The visitor's own date picks one; `?season=<name>` overrides it
+    // for previewing, and `?season=none` shows the classic network.
+    // ---------------------------------------------------------------------
+    const SEASONS = ["none", "winter", "spring", "summer", "autumn"] as const;
+    type Season = (typeof SEASONS)[number];
+    // A preview choice sticks for the rest of the tab's session, so every page
+    // you click through shows the same season; `?season=auto` clears it.
     function pickSeason(): Season {
-      const forced = new URLSearchParams(location.search).get("season");
-      if (forced === "winter" || forced === "none") return forced;
+      const param = new URLSearchParams(location.search).get("season");
+      let forced: string | null = null;
+      try {
+        if (param === "auto") sessionStorage.removeItem("season");
+        else if (param) sessionStorage.setItem("season", param);
+        forced = sessionStorage.getItem("season");
+      } catch {
+        forced = param; // storage blocked: the preview applies to this page only
+      }
+      if (SEASONS.includes(forced as Season)) return forced as Season;
       const month = new Date().getMonth(); // 0 = January
-      return month === 11 || month <= 1 ? "winter" : "none";
+      if (month === 11 || month <= 1) return "winter";
+      if (month <= 4) return "spring";
+      if (month <= 7) return "summer";
+      return "autumn";
     }
     const SEASON = pickSeason();
 
+    // ---------------------------------------------------------------------
+    // Colours come from CSS custom properties, so they follow light/dark.
+    // The canvas is transparent: the page background is CSS on <body>.
+    // ---------------------------------------------------------------------
+    const VARS = {
+      DOT: ["--dots", "rgba(88,110,117,0.2)"],
+      LINK: ["--dots-link", "rgba(108,113,196,0.32)"],
+      GLOW: ["--dots-glow", "rgba(108,113,196,0.55)"],
+      SNOW: ["--snow", "rgba(38,139,210,0.3)"],
+      SNOW_GLOW: ["--snow-glow", "rgba(38,139,210,0.7)"],
+      SEED: ["--seed", "rgba(133,153,0,0.55)"],
+      SEED_FLUFF: ["--seed-fluff", "rgba(88,110,117,0.35)"],
+      STAR: ["--star", "rgba(38,139,210,0.5)"],
+      STAR_LINE: ["--star-line", "rgba(38,139,210,0.2)"],
+      SHOOTING_STAR: ["--shooting-star", "rgba(108,113,196,0.75)"],
+      LEAF_1: ["--leaf-1", "rgba(203,75,22,0.4)"],
+      LEAF_2: ["--leaf-2", "rgba(220,50,47,0.32)"],
+      LEAF_3: ["--leaf-3", "rgba(181,137,0,0.42)"],
+    } as const;
+    type ColorName = keyof typeof VARS;
+    const C = {} as Record<ColorName, string>;
+    function refreshVars() {
+      const s = getComputedStyle(document.documentElement);
+      for (const key of Object.keys(VARS) as ColorName[]) {
+        const [name, fallback] = VARS[key];
+        C[key] = s.getPropertyValue(name).trim() || fallback;
+      }
+    }
+    refreshVars();
+
+    // ---------------------------------------------------------------------
+    // Shared state
+    // ---------------------------------------------------------------------
     const BASE_SPEED = 0.09;
     const LINK_DIST = 140;
     const MOUSE_RADIUS = 90;
     const MOUSE_PAD = 2;
     const GLOW_RADIUS = 200;
 
-    // a: heading (network). r/vy/phase/sway: flake size, fall speed and drift (winter).
+    // One node shape serves every season; each uses the fields it needs.
     type Node = {
       x: number;
       y: number;
-      a: number;
-      r: number;
-      vy: number;
-      phase: number;
-      sway: number;
+      a: number; // heading (network)
+      r: number; // size, scaled by depth (snow, seeds, stars, leaves)
+      vy: number; // fall or rise speed (snow, seeds, leaves)
+      phase: number; // personal rhythm for sway / twinkle
+      sway: number; // sway or twinkle rate
+      gx: number; // seeds: gust velocity from the cursor
+      gy: number;
+      spin: number; // leaves: rotation
+      spinRate: number; // leaves: rotation speed
+      color: ColorName; // leaves: which autumn colour
     };
+    const LEAVES: ColorName[] = ["LEAF_1", "LEAF_2", "LEAF_3"];
     let nodes: Node[] = [];
+    let bright: Node[] = [];
     let last = performance.now();
-    let COUNT = 120,
-      W = 0,
+    let W = 0,
       H = 0;
     const mouse = { x: -9999, y: -9999 };
 
     function makeNode(y = Math.random() * H): Node {
-      // Bigger flakes fall faster, which reads as depth.
+      // Bigger flakes and leaves fall faster, which reads as depth.
       const depth = Math.random() ** 1.6;
       return {
         x: Math.random() * W,
@@ -93,9 +133,22 @@
         vy: 0.018 + depth * 0.045,
         phase: Math.random() * Math.PI * 2,
         sway: 0.6 + Math.random() * 1.4,
+        gx: 0,
+        gy: 0,
+        spin: Math.random() * Math.PI * 2,
+        spinRate: (Math.random() - 0.5) * 0.004,
+        color: LEAVES[Math.floor(Math.random() * LEAVES.length)],
       };
     }
 
+    // Pixels of screen per particle: fewer seeds and leaves, more (tiny) stars.
+    const DENSITY: Record<Season, number> = {
+      none: 9000,
+      winter: 11000,
+      spring: 24000,
+      summer: 7000,
+      autumn: 17000,
+    };
     function resize() {
       W = window.innerWidth;
       H = window.innerHeight;
@@ -104,14 +157,11 @@
       canvas!.style.width = W + "px";
       canvas!.style.height = H + "px";
       ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const area = SEASON === "winter" ? 11000 : 9000;
-      COUNT = Math.max(60, Math.min(180, Math.floor((W * H) / area)));
-      const need = COUNT - nodes.length;
-      if (need > 0) {
-        for (let i = 0; i < need; i++) nodes.push(makeNode());
-      } else if (need < 0) {
-        nodes.length = COUNT;
-      }
+      const count = Math.max(24, Math.min(180, Math.floor((W * H) / DENSITY[SEASON])));
+      while (nodes.length < count) nodes.push(makeNode());
+      nodes.length = count;
+      // The brightest stars are the ones that can form constellations.
+      bright = nodes.filter((n) => n.r > 2.3).slice(0, 28);
     }
 
     addEventListener("resize", resize);
@@ -131,6 +181,11 @@
 
     resize();
 
+    const mdist = (n: Node) => Math.hypot(n.x - mouse.x, n.y - mouse.y);
+    const nearness = (n: Node) => {
+      const d = mdist(n);
+      return d < GLOW_RADIUS ? 1 - d / GLOW_RADIUS : 0;
+    };
     function excludeMouse(n: Node) {
       const dx = n.x - mouse.x,
         dy = n.y - mouse.y;
@@ -143,97 +198,260 @@
         n.a = ang;
       }
     }
-    const mdist = (n: Node) => Math.hypot(n.x - mouse.x, n.y - mouse.y);
-
-    // Winter: flakes fall and sway; the cursor nudges them aside and lights
-    // up the ones nearby. No links, so it reads as snow rather than a network.
-    function winter(now: number, dt: number) {
-      for (const n of nodes) {
-        n.y += n.vy * dt;
-        n.x += Math.sin(now * 0.0006 * n.sway + n.phase) * 0.012 * n.sway * dt;
-        const dx = n.x - mouse.x,
-          dy = n.y - mouse.y;
-        const d = Math.hypot(dx, dy);
-        if (d < MOUSE_RADIUS && d > 0.0001) {
-          const push = (1 - d / MOUSE_RADIUS) * 0.12 * dt;
-          n.x += (dx / d) * push;
-          n.y += (dy / d) * push;
-        }
-        if (n.y > H + 6) Object.assign(n, makeNode(-6));
-        if (n.x < -6) n.x += W + 12;
-        if (n.x > W + 6) n.x -= W + 12;
+    // Falling things are nudged aside softly rather than snapped away.
+    function nudgeFromMouse(n: Node, dt: number, strength: number) {
+      const dx = n.x - mouse.x,
+        dy = n.y - mouse.y;
+      const d = Math.hypot(dx, dy);
+      if (d < MOUSE_RADIUS && d > 0.0001) {
+        const push = (1 - d / MOUSE_RADIUS) * strength * dt;
+        n.x += (dx / d) * push;
+        n.y += (dy / d) * push;
       }
-      for (const n of nodes) {
-        const md = mdist(n);
-        const t = md < GLOW_RADIUS ? 1 - md / GLOW_RADIUS : 0;
-        ctx!.fillStyle = t > 0 ? SNOW_GLOW : SNOW;
-        // Nearer (bigger) flakes are a little more opaque.
-        ctx!.globalAlpha = Math.min(1, 0.55 + (n.r - 1) * 0.2 + t * 0.6);
-        ctx!.beginPath();
-        ctx!.arc(n.x, n.y, n.r + t * 0.8, 0, Math.PI * 2);
-        ctx!.fill();
-      }
-      ctx!.globalAlpha = 1;
+    }
+    function wrap(n: Node, pad: number) {
+      if (n.x < -pad) n.x += W + pad * 2;
+      if (n.x > W + pad) n.x -= W + pad * 2;
+      if (n.y < -pad) n.y += H + pad * 2;
+      if (n.y > H + pad) n.y -= H + pad * 2;
     }
 
-    function frame(now: number) {
-      const dt = Math.min(50, now - last);
-      last = now;
-      ctx!.clearRect(0, 0, W, H);
-
-      if (SEASON === "winter") {
-        winter(now, dt);
-        if (!document.hidden) requestAnimationFrame(frame);
-        else setTimeout(() => requestAnimationFrame(frame), 200);
-        return;
-      }
-
+    // ---------------------------------------------------------------------
+    // Classic network
+    // ---------------------------------------------------------------------
+    function network(
+      dt: number,
+      colors: { dot: string; link: string; glow: string },
+      fade: (n: Node) => number = () => 1,
+      speed = BASE_SPEED,
+    ) {
       for (const n of nodes) {
-        n.x += Math.cos(n.a) * BASE_SPEED * dt;
-        n.y += Math.sin(n.a) * BASE_SPEED * dt;
-        if (n.x < 0) n.x += W;
-        if (n.x > W) n.x -= W;
-        if (n.y < 0) n.y += H;
-        if (n.y > H) n.y -= H;
+        n.x += Math.cos(n.a) * speed * dt;
+        n.y += Math.sin(n.a) * speed * dt;
+        wrap(n, 0);
         excludeMouse(n);
       }
-
       for (const n of nodes) {
-        const md = mdist(n);
-        const t = md < GLOW_RADIUS ? 1 - md / GLOW_RADIUS : 0;
-        if (t > 0) {
-          ctx!.fillStyle = GLOW;
-          ctx!.globalAlpha = 0.25 + t * 0.75;
-          ctx!.beginPath();
-          ctx!.arc(n.x, n.y, 2 + t * 1.5, 0, Math.PI * 2);
-          ctx!.fill();
-          ctx!.globalAlpha = 1;
-        } else {
-          ctx!.fillStyle = DOT;
-          ctx!.beginPath();
-          ctx!.arc(n.x, n.y, 2, 0, Math.PI * 2);
-          ctx!.fill();
-        }
+        const f = fade(n);
+        if (f <= 0) continue;
+        const t = nearness(n);
+        ctx!.fillStyle = t > 0 ? colors.glow : colors.dot;
+        ctx!.globalAlpha = (t > 0 ? 0.25 + t * 0.75 : 1) * f;
+        ctx!.beginPath();
+        ctx!.arc(n.x, n.y, (2 + t * 1.5) * Math.sqrt(f), 0, Math.PI * 2);
+        ctx!.fill();
       }
-
       ctx!.lineWidth = 1;
       for (let i = 0; i < nodes.length; i++) {
         for (let j = i + 1; j < i + 16 && j < nodes.length; j++) {
           const a = nodes[i],
             b = nodes[j];
           const d = Math.hypot(a.x - b.x, a.y - b.y);
-          if (d < LINK_DIST) {
-            const distAlpha = 1 - d / LINK_DIST;
-            const near = mdist(a) < GLOW_RADIUS && mdist(b) < GLOW_RADIUS;
-            ctx!.strokeStyle = near ? GLOW : LINK;
-            ctx!.globalAlpha = distAlpha;
-            ctx!.beginPath();
-            ctx!.moveTo(a.x, a.y);
-            ctx!.lineTo(b.x, b.y);
-            ctx!.stroke();
-          }
+          if (d >= LINK_DIST) continue;
+          const f = Math.min(fade(a), fade(b));
+          if (f <= 0) continue;
+          const near = mdist(a) < GLOW_RADIUS && mdist(b) < GLOW_RADIUS;
+          ctx!.strokeStyle = near ? colors.glow : colors.link;
+          ctx!.globalAlpha = (1 - d / LINK_DIST) * f;
+          ctx!.beginPath();
+          ctx!.moveTo(a.x, a.y);
+          ctx!.lineTo(b.x, b.y);
+          ctx!.stroke();
         }
       }
+    }
+
+    // ---------------------------------------------------------------------
+    // Winter: flakes fall and sway; no links, so it reads as snow.
+    // ---------------------------------------------------------------------
+    function winter(now: number, dt: number) {
+      for (const n of nodes) {
+        n.y += n.vy * dt;
+        n.x += Math.sin(now * 0.0006 * n.sway + n.phase) * 0.012 * n.sway * dt;
+        nudgeFromMouse(n, dt, 0.12);
+        if (n.y > H + 6) Object.assign(n, makeNode(-6));
+        wrap(n, 6);
+      }
+      for (const n of nodes) {
+        const t = nearness(n);
+        ctx!.fillStyle = t > 0 ? C.SNOW_GLOW : C.SNOW;
+        // Nearer (bigger) flakes are a little more opaque.
+        ctx!.globalAlpha = Math.min(1, 0.55 + (n.r - 1) * 0.2 + t * 0.6);
+        ctx!.beginPath();
+        ctx!.arc(n.x, n.y, n.r + t * 0.8, 0, Math.PI * 2);
+        ctx!.fill();
+      }
+    }
+
+    // ---------------------------------------------------------------------
+    // Spring: dandelion seeds float up on a breeze. Moving the cursor through
+    // them is a gust that blows them away, then they settle back to drifting.
+    // ---------------------------------------------------------------------
+    function spring(now: number, dt: number) {
+      const decay = Math.pow(0.975, dt / 16);
+      for (const n of nodes) {
+        const d = mdist(n);
+        if (d < MOUSE_RADIUS * 1.4 && d > 0.0001) {
+          const push = (1 - d / (MOUSE_RADIUS * 1.4)) * 0.02 * dt;
+          n.gx += ((n.x - mouse.x) / d) * push;
+          n.gy += ((n.y - mouse.y) / d) * push;
+        }
+        n.gx *= decay;
+        n.gy *= decay;
+        n.y += (-n.vy * 0.55 + n.gy) * dt;
+        n.x += (Math.sin(now * 0.0004 * n.sway + n.phase) * 0.018 + 0.012 + n.gx) * dt;
+        if (n.y < -24) Object.assign(n, makeNode(H + 24));
+        wrap(n, 24);
+      }
+      ctx!.lineWidth = 0.8;
+      for (const n of nodes) {
+        // Tilt with the breeze; the seed hangs below its feathery top.
+        const tilt = Math.sin(now * 0.0004 * n.sway + n.phase) * 0.35 + n.gx * 4;
+        const size = 2.2 + n.r * 1.6;
+        ctx!.save();
+        ctx!.translate(n.x, n.y);
+        ctx!.rotate(tilt);
+        ctx!.globalAlpha = Math.min(1, 0.6 + (n.r - 1) * 0.15);
+        ctx!.strokeStyle = C.SEED_FLUFF;
+        ctx!.beginPath();
+        ctx!.moveTo(0, 0);
+        ctx!.lineTo(0, -size * 1.4); // stalk
+        for (let k = 0; k < 7; k++) {
+          const ang = -Math.PI + (Math.PI * (k + 0.5)) / 7; // fan across the top
+          ctx!.moveTo(0, -size * 1.4);
+          ctx!.lineTo(Math.cos(ang) * size, -size * 1.4 + Math.sin(ang) * size);
+        }
+        ctx!.stroke();
+        ctx!.fillStyle = C.SEED;
+        ctx!.beginPath();
+        ctx!.ellipse(0, 0, 0.9 + n.r * 0.25, 1.6 + n.r * 0.4, 0, 0, Math.PI * 2);
+        ctx!.fill();
+        ctx!.restore();
+      }
+    }
+
+    // ---------------------------------------------------------------------
+    // Summer: a night sky. Stars twinkle in place, faint constellation lines
+    // come and go between the brightest, and now and then a shooting star
+    // crosses (a nod to the August Perseids).
+    // ---------------------------------------------------------------------
+    type Meteor = { x: number; y: number; vx: number; vy: number; age: number };
+    const speed = (m: Meteor) => Math.hypot(m.vx, m.vy);
+    let meteor: Meteor | null = null;
+    let nextMeteor = performance.now() + 2000 + Math.random() * 4000;
+    function summer(now: number, dt: number) {
+      for (const n of nodes) {
+        n.x -= 0.0015 * dt; // the sky turns, very slowly
+        wrap(n, 4);
+      }
+      // Constellations: each pair fades in and out on its own slow cycle.
+      ctx!.strokeStyle = C.STAR_LINE;
+      ctx!.lineWidth = 0.8;
+      for (let i = 0; i < bright.length; i++) {
+        for (let j = i + 1; j < bright.length; j++) {
+          const a = bright[i],
+            b = bright[j];
+          const d = Math.hypot(a.x - b.x, a.y - b.y);
+          if (d > 160) continue;
+          const show = Math.max(0, Math.sin(now * 0.00012 + i * 1.7 + j * 2.3)) ** 6;
+          if (show < 0.02) continue;
+          ctx!.globalAlpha = show * (1 - d / 160);
+          ctx!.beginPath();
+          ctx!.moveTo(a.x, a.y);
+          ctx!.lineTo(b.x, b.y);
+          ctx!.stroke();
+        }
+      }
+      ctx!.fillStyle = C.STAR;
+      for (const n of nodes) {
+        const twinkle = 0.5 + 0.5 * Math.sin(now * 0.0015 * n.sway + n.phase);
+        const t = nearness(n);
+        ctx!.globalAlpha = Math.min(1, 0.3 + twinkle * 0.5 + (n.r - 1) * 0.12 + t * 0.5);
+        ctx!.beginPath();
+        ctx!.arc(n.x, n.y, 0.5 + n.r * 0.45 + t * 0.6, 0, Math.PI * 2);
+        ctx!.fill();
+      }
+      // Shooting star.
+      if (!meteor && now > nextMeteor) {
+        const leftToRight = Math.random() < 0.5;
+        const v = 0.35 + Math.random() * 0.8; // some lazy, some quick
+        const ang = (leftToRight ? 0.35 : Math.PI - 0.35) + (Math.random() - 0.5) * 0.3;
+        meteor = {
+          x: leftToRight ? Math.random() * W * 0.5 : W * 0.5 + Math.random() * W * 0.5,
+          y: Math.random() * H * 0.4,
+          vx: Math.cos(ang) * v,
+          vy: Math.sin(ang) * v,
+          age: 0,
+        };
+      }
+      if (meteor) {
+        meteor.age += dt;
+        meteor.x += meteor.vx * dt;
+        meteor.y += meteor.vy * dt;
+        const lifeLeft = 1 - meteor.age / 1100;
+        if (lifeLeft <= 0) {
+          meteor = null;
+          nextMeteor = now + 4000 + Math.random() * 6000;
+        } else {
+          const tail = 70 + speed(meteor) * 80;
+          const len = speed(meteor);
+          const tx = meteor.x - (meteor.vx / len) * tail,
+            ty = meteor.y - (meteor.vy / len) * tail;
+          const grad = ctx!.createLinearGradient(meteor.x, meteor.y, tx, ty);
+          grad.addColorStop(0, C.SHOOTING_STAR);
+          grad.addColorStop(1, "rgba(0,0,0,0)");
+          ctx!.globalAlpha = Math.min(1, lifeLeft * 2.5, meteor.age / 120);
+          ctx!.strokeStyle = grad;
+          ctx!.lineWidth = 1.4;
+          ctx!.beginPath();
+          ctx!.moveTo(meteor.x, meteor.y);
+          ctx!.lineTo(tx, ty);
+          ctx!.stroke();
+        }
+      }
+    }
+
+    // ---------------------------------------------------------------------
+    // Autumn: leaves tumble down on a light breeze, flipping as they turn.
+    // ---------------------------------------------------------------------
+    function autumn(now: number, dt: number) {
+      for (const n of nodes) {
+        n.y += n.vy * 1.1 * dt;
+        n.x += (Math.sin(now * 0.0005 * n.sway + n.phase) * 0.03 * n.sway + 0.01) * dt;
+        n.spin += n.spinRate * dt;
+        nudgeFromMouse(n, dt, 0.15);
+        if (n.y > H + 10) Object.assign(n, makeNode(-10));
+        wrap(n, 10);
+      }
+      for (const n of nodes) {
+        const t = nearness(n);
+        const size = 2 + n.r * 1.3;
+        ctx!.fillStyle = C[n.color];
+        ctx!.globalAlpha = Math.min(1, 0.7 + (n.r - 1) * 0.15 + t * 0.4);
+        ctx!.beginPath();
+        // A thin ellipse that narrows as it turns reads as a tumbling leaf.
+        ctx!.ellipse(
+          n.x,
+          n.y,
+          size,
+          size * (0.2 + 0.35 * Math.abs(Math.cos(n.spin * 1.7))),
+          n.spin,
+          0,
+          Math.PI * 2,
+        );
+        ctx!.fill();
+      }
+    }
+
+    function frame(now: number) {
+      const dt = Math.min(50, now - last);
+      last = now;
+      ctx!.clearRect(0, 0, W, H);
+      if (SEASON === "winter") winter(now, dt);
+      else if (SEASON === "spring") spring(now, dt);
+      else if (SEASON === "summer") summer(now, dt);
+      else if (SEASON === "autumn") autumn(now, dt);
+      else network(dt, { dot: C.DOT, link: C.LINK, glow: C.GLOW });
       ctx!.globalAlpha = 1;
 
       if (!document.hidden) requestAnimationFrame(frame);
