@@ -33,16 +33,18 @@
     if (!ctx) return;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
+    // The canvas is transparent: the page background comes from CSS on <body>,
+    // so it can never disagree with the theme. Only the dot colours are read here.
     function readVars() {
       const s = getComputedStyle(document.documentElement);
       return {
-        BG: s.getPropertyValue("--bg-fallback").trim() || "#f6f1e9",
         DOT: s.getPropertyValue("--dots").trim() || "rgba(42,39,37,0.16)",
         LINK: s.getPropertyValue("--dots-link").trim() || "rgba(109,91,181,0.32)",
         GLOW: s.getPropertyValue("--dots-glow").trim() || "rgba(109,91,181,0.55)",
       };
     }
-    let { BG, DOT, LINK, GLOW } = readVars();
+    let { DOT, LINK, GLOW } = readVars();
+    const refreshVars = () => ({ DOT, LINK, GLOW } = readVars());
 
     const BASE_SPEED = 0.09;
     const LINK_DIST = 140;
@@ -85,11 +87,15 @@
       passive: true,
     });
     addEventListener("mouseleave", () => (mouse.x = mouse.y = -9999), { passive: true });
-    // Re-read colours when the theme toggles.
-    new MutationObserver(() => ({ BG, DOT, LINK, GLOW } = readVars())).observe(
-      document.documentElement,
-      { attributes: true, attributeFilter: ["data-theme"] },
-    );
+    // Re-read colours when the theme toggles, the OS theme changes, or the
+    // page (and its stylesheets) finishes loading or is restored from cache.
+    new MutationObserver(refreshVars).observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-theme"],
+    });
+    matchMedia("(prefers-color-scheme: dark)").addEventListener("change", refreshVars);
+    addEventListener("load", refreshVars);
+    addEventListener("pageshow", refreshVars);
 
     resize();
 
@@ -110,8 +116,7 @@
     function frame(now: number) {
       const dt = Math.min(50, now - last);
       last = now;
-      ctx!.fillStyle = BG;
-      ctx!.fillRect(0, 0, W, H);
+      ctx!.clearRect(0, 0, W, H);
 
       for (const n of nodes) {
         n.x += Math.cos(n.a) * BASE_SPEED * dt;
