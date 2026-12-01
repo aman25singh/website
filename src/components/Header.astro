@@ -5,26 +5,38 @@ import ThemeToggle from "./ThemeToggle.astro";
 // Active-section highlighting: match the first path segment.
 const seg = "/" + (Astro.url.pathname.split("/").filter(Boolean)[0] ?? "");
 const section = ["/writing", "/tags"].includes(seg) ? "/notebook" : seg;
+// The homepage hero already shows the full logo, so the header skips the mark
+// there; on phones it shows a short "TCK" wordmark instead.
+const isHome = seg === "/";
 ---
 
 <header class="site-header">
   <div class="header-inner wrap">
-    <a href="/" class="brand" aria-label={`${site.title} (home)`}>
-      <img
-        src="/assets/logo-mark-light.webp"
-        alt=""
-        width="38"
-        height="40"
-        class="brand-logo theme-light-only"
-      />
-      <img
-        src="/assets/logo-mark-dark.webp"
-        alt=""
-        width="38"
-        height="40"
-        class="brand-logo theme-dark-only"
-      />
-      <span>{site.title}</span>
+    <a href="/" class:list={["brand", { home: isHome }]} aria-label={`${site.title} (home)`}>
+      {!isHome && (
+        <>
+          <img
+            src="/assets/logo-mark-light.webp"
+            alt=""
+            width="38"
+            height="40"
+            class="brand-logo theme-light-only"
+          />
+          <img
+            src="/assets/logo-mark-dark.webp"
+            alt=""
+            width="38"
+            height="40"
+            class="brand-logo theme-dark-only"
+          />
+        </>
+      )}
+      <span class="brand-full">{site.title}</span>
+      {isHome && (
+        <span class="brand-short" aria-hidden="true">
+          TCK
+        </span>
+      )}
     </a>
 
     <nav class="nav" aria-label="Primary">
@@ -78,7 +90,14 @@ const section = ["/writing", "/tags"].includes(seg) ? "/notebook" : seg;
     width: 38px;
     height: 40px;
   }
+  .brand-short {
+    display: none;
+    font-family: var(--font-serif);
+    font-size: 19px;
+    letter-spacing: 0.08em;
+  }
   .nav {
+    margin-left: auto;
     display: flex;
     align-items: center;
     gap: 22px;
@@ -94,8 +113,11 @@ const section = ["/writing", "/tags"].includes(seg) ? "/notebook" : seg;
     color: var(--ink);
   }
   @media (max-width: 560px) {
-    .brand span {
+    .brand-full {
       display: none;
+    }
+    .brand-short {
+      display: inline;
     }
     .nav {
       gap: 16px;
