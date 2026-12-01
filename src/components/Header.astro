@@ -1,5 +1,8 @@
 ---
+import { Image } from "astro:assets";
 import { site } from "../lib/site";
+import markLight from "../assets/logo-mark-light.webp";
+import markDark from "../assets/logo-mark-dark.webp";
 import ThemeToggle from "./ThemeToggle.astro";
 
 // Active-section highlighting: match the first path segment.
@@ -15,18 +18,20 @@ const isHome = seg === "/";
     <a href="/" class:list={["brand", { home: isHome }]} aria-label={`${site.title} (home)`}>
       {!isHome && (
         <>
-          <img
-            src="/assets/logo-mark-light.webp"
+          <Image
+            src={markLight}
             alt=""
-            width="38"
-            height="40"
+            height={40}
+            densities={[1, 2]}
+            loading="eager"
             class="brand-logo theme-light-only"
           />
-          <img
-            src="/assets/logo-mark-dark.webp"
+          <Image
+            src={markDark}
             alt=""
-            width="38"
-            height="40"
+            height={40}
+            densities={[1, 2]}
+            loading="eager"
             class="brand-logo theme-dark-only"
           />
         </>

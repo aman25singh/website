@@ -9,7 +9,8 @@ import { fileURLToPath } from "node:url";
 const SOURCE = fileURLToPath(
   new URL("../public/assets/thecognitivekombuchalogo.png", import.meta.url),
 );
-const OUT = new URL("../public/assets/", import.meta.url);
+// Written to src/assets so pages can use Astro's <Image /> (1x/2x variants).
+const OUT = new URL("../src/assets/", import.meta.url);
 
 // Paper colour sampled from the corners of the source image.
 const PAPER = [240, 233, 223];

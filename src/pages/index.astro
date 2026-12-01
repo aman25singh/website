@@ -1,5 +1,8 @@
 ---
+import { Image } from "astro:assets";
 import BaseLayout from "../layouts/BaseLayout.astro";
+import heroLight from "../assets/logo-hero-light.webp";
+import heroDark from "../assets/logo-hero-dark.webp";
 import PostCard from "../components/PostCard.astro";
 import { getEntries, getFeaturedPosts } from "../lib/content";
 import { site } from "../lib/site";
@@ -23,19 +26,20 @@ const interests = [
   <section class="intro">
     <div class="prose-wrap hero">
       <div class="hero-logo">
-        <img
-          src="/assets/logo-hero-light.webp"
+        <Image
+          src={heroLight}
           alt="The Cognitive Kombucha logo: a calm face whose open head is a bowl of bubbling purple kombucha, with a brainwave rising above it."
-          width="280"
-          height="280"
+          width={280}
+          densities={[1, 2]}
+          loading="eager"
           fetchpriority="high"
           class="theme-light-only"
         />
-        <img
-          src="/assets/logo-hero-dark.webp"
+        <Image
+          src={heroDark}
           alt="The Cognitive Kombucha logo: a calm face whose open head is a bowl of bubbling purple kombucha, with a brainwave rising above it."
-          width="280"
-          height="280"
+          width={280}
+          densities={[1, 2]}
           class="theme-dark-only"
         />
       </div>
