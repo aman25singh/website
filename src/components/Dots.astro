@@ -162,6 +162,27 @@
       nodes.length = count;
       // The brightest stars are the ones that can form constellations.
       bright = nodes.filter((n) => n.r > 2.3).slice(0, 28);
+      const bins = Math.ceil(W / DRIFT_BIN) + 2;
+      if (drift.length !== bins) drift = new Float32Array(bins);
+    }
+
+    // ---------------------------------------------------------------------
+    // Ground: the top edge of the footer. Snow drifts and leaves pile up on it
+    // while it's on screen; the pile stays put and scrolls with the footer.
+    // ---------------------------------------------------------------------
+    const footer = document.querySelector(".site-footer");
+    const DRIFT_BIN = 4; // px per column of snow
+    const DRIFT_MAX = 14; // px: never creeps up into the content
+    let drift = new Float32Array(0);
+    type Landed = { x: number; spin: number; size: number; color: ColorName; age: number };
+    const landed: Landed[] = [];
+    const LANDED_MAX = 40;
+    const LANDED_LIFE = 60000; // ms before a fallen leaf fades away
+    // Viewport y of the ground, or null when the footer is off screen.
+    function groundY(): number | null {
+      if (!footer) return null;
+      const top = footer.getBoundingClientRect().top;
+      return top > 0 && top < H ? top : null;
     }
 
     addEventListener("resize", resize);
@@ -265,13 +286,40 @@
     // Winter: flakes fall and sway; no links, so it reads as snow.
     // ---------------------------------------------------------------------
     function winter(now: number, dt: number) {
+      const ground = groundY();
+      for (let i = 0; i < drift.length; i++) drift[i] = Math.max(0, drift[i] - 0.00015 * dt);
       for (const n of nodes) {
+        const prevY = n.y;
         n.y += n.vy * dt;
         n.x += Math.sin(now * 0.0006 * n.sway + n.phase) * 0.012 * n.sway * dt;
         n.spin += n.spinRate * 0.25 * dt;
         nudgeFromMouse(n, dt, 0.12);
+        if (ground !== null && n.x >= 0 && n.x < W) {
+          const b = Math.floor(n.x / DRIFT_BIN) + 1;
+          const surface = ground - drift[b];
+          if (prevY < surface && n.y >= surface) {
+            // Settle into the drift, spreading a little to the neighbours.
+            const add = n.r * 0.35;
+            drift[b] = Math.min(DRIFT_MAX, drift[b] + add);
+            drift[b - 1] = Math.min(DRIFT_MAX, drift[b - 1] + add * 0.5);
+            drift[b + 1] = Math.min(DRIFT_MAX, drift[b + 1] + add * 0.5);
+            Object.assign(n, makeNode(-12));
+          }
+        }
         if (n.y > H + 12) Object.assign(n, makeNode(-12));
         wrap(n, 12);
+      }
+      if (ground !== null) {
+        ctx!.fillStyle = C.SNOW_GLOW;
+        ctx!.globalAlpha = 0.45;
+        ctx!.beginPath();
+        ctx!.moveTo(0, ground);
+        for (let i = 1; i < drift.length; i++) {
+          ctx!.lineTo((i - 1) * DRIFT_BIN, ground - drift[i]);
+        }
+        ctx!.lineTo(W, ground);
+        ctx!.closePath();
+        ctx!.fill();
       }
       ctx!.lineWidth = 1;
       ctx!.lineCap = "round";
@@ -444,13 +492,40 @@
     // Autumn: leaves tumble down on a light breeze, flipping as they turn.
     // ---------------------------------------------------------------------
     function autumn(now: number, dt: number) {
+      const ground = groundY();
       for (const n of nodes) {
+        const prevY = n.y;
         n.y += n.vy * 1.1 * dt;
         n.x += (Math.sin(now * 0.0005 * n.sway + n.phase) * 0.03 * n.sway + 0.01) * dt;
         n.spin += n.spinRate * dt;
         nudgeFromMouse(n, dt, 0.15);
+        if (ground !== null && prevY < ground && n.y >= ground && n.x >= 0 && n.x < W) {
+          landed.push({
+            x: n.x,
+            spin: (Math.random() - 0.5) * 0.6, // lying roughly flat
+            size: 2 + n.r * 1.3,
+            color: n.color,
+            age: 0,
+          });
+          if (landed.length > LANDED_MAX) landed.shift();
+          Object.assign(n, makeNode(-10));
+        }
         if (n.y > H + 10) Object.assign(n, makeNode(-10));
         wrap(n, 10);
+      }
+      for (let i = landed.length - 1; i >= 0; i--) {
+        const l = landed[i];
+        l.age += dt;
+        if (l.age > LANDED_LIFE) {
+          landed.splice(i, 1);
+          continue;
+        }
+        if (ground === null) continue;
+        ctx!.fillStyle = C[l.color];
+        ctx!.globalAlpha = 0.8 * Math.min(1, (LANDED_LIFE - l.age) / 8000);
+        ctx!.beginPath();
+        ctx!.ellipse(l.x, ground - l.size * 0.35, l.size, l.size * 0.38, l.spin, 0, Math.PI * 2);
+        ctx!.fill();
       }
       for (const n of nodes) {
         const t = nearness(n);
