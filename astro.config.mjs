@@ -4,11 +4,16 @@ import { unified } from "@astrojs/markdown-remark";
 import sitemap from "@astrojs/sitemap";
 import rehypeSlug from "rehype-slug";
 import rehypeAutolinkHeadings from "rehype-autolink-headings";
+import { createHash } from "node:crypto";
 import { site } from "./src/lib/site.ts";
+import { THEME_INIT } from "./src/lib/theme-init.mjs";
 
 // The canonical production origin. Used for canonical URLs, sitemap, RSS, and
 // OpenGraph absolute URLs. Change this single value if the domain ever moves.
 const SITE = site.url;
+
+// The inline theme script isn't processed by Astro, so hash it here for the CSP.
+const THEME_INIT_HASH = `sha256-${createHash("sha256").update(THEME_INIT).digest("base64")}`;
 
 /**
  * Wrap every Markdown <table> in a horizontally-scrollable container so wide
@@ -83,6 +88,31 @@ export default defineConfig({
       fallbacks: ["ui-monospace", "monospace"],
     },
   ],
+  // Content Security Policy, as a <meta> tag (GitHub Pages can't set headers).
+  // Astro hashes its own inline scripts; anything else must be listed here.
+  security: {
+    csp: {
+      directives: [
+        "default-src 'self'",
+        "img-src 'self' data:",
+        "font-src 'self'",
+        // Cloudflare Web Analytics sends its beacon here.
+        "connect-src 'self' https://cloudflareinsights.com",
+        "base-uri 'self'",
+        "form-action 'none'",
+        "object-src 'none'",
+      ],
+      scriptDirective: {
+        resources: ["'self'", "https://static.cloudflareinsights.com"],
+        hashes: [/** @type {any} */ (THEME_INIT_HASH)],
+      },
+      // Shiki colours code blocks with inline style attributes, which hashes
+      // can't cover, so inline styles stay allowed. Scripts remain strict.
+      styleDirective: {
+        resources: ["'self'", "'unsafe-inline'"],
+      },
+    },
+  },
   integrations: [sitemap({ filter: (page) => !page.endsWith("/404/") && !page.endsWith("/404") })],
   markdown: {
     // Shiki ships with Astro, so no client JS is needed; highlighting happens at build time.
