@@ -250,7 +250,7 @@
         n.x += Math.cos(n.a) * speed * dt;
         n.y += Math.sin(n.a) * speed * dt;
         wrap(n, 0);
-        excludeMouse(n);
+        if (dt > 0) excludeMouse(n); // a frozen network stays frozen
       }
       for (const n of nodes) {
         const f = fade(n);
@@ -554,15 +554,70 @@
       }
     }
 
+    // ---------------------------------------------------------------------
+    // Focus: on a post, the effect fades away while you read the text and
+    // comes back for the conclusion, in time to settle on the footer.
+    // Distracted, then focused, then distracted again.
+    // ---------------------------------------------------------------------
+    const prose = document.querySelector(".article .prose");
+    let focus = 0; // 0 = the full effect, 1 = fully faded
+    // 0 above the text, 1 inside it, back to 0 as its last screen comes up.
+    function focusTarget(): number {
+      if (!prose) return 0;
+      const r = prose.getBoundingClientRect();
+      const into = (H * 0.5 - r.top) / (H * 0.35);
+      const out = (r.bottom - H * 0.6) / (H * 0.5);
+      return Math.max(0, Math.min(1, into, out));
+    }
+
+    // Pause: a footer button, remembered per visitor.
+    let paused = false;
+    try {
+      paused = localStorage.getItem("dots-paused") === "1";
+    } catch {}
+    const toggle = document.querySelector<HTMLButtonElement>(".dots-toggle");
+    const seasonName = SEASON === "none" ? "Dots" : SEASON[0].toUpperCase() + SEASON.slice(1);
+    function renderToggle() {
+      if (!toggle) return;
+      toggle.textContent = `${seasonName} · ${paused ? "play" : "pause"}`;
+      toggle.setAttribute("aria-pressed", String(paused));
+      toggle.hidden = false;
+    }
+    toggle?.addEventListener("click", () => {
+      paused = !paused;
+      try {
+        if (paused) localStorage.setItem("dots-paused", "1");
+        else localStorage.removeItem("dots-paused");
+      } catch {}
+      renderToggle();
+    });
+    renderToggle();
+
+    let clock = performance.now(); // season time: stands still while frozen
+    let shownOpacity = 1;
+
     function frame(now: number) {
       const dt = Math.min(50, now - last);
       last = now;
+
+      focus += (focusTarget() - focus) * (1 - Math.pow(0.94, dt / 16));
+      const opacity = 1 - focus;
+      const speed = paused ? 0 : 1;
+      if (Math.abs(opacity - shownOpacity) > 0.005) {
+        shownOpacity = opacity;
+        canvas!.style.opacity = opacity.toFixed(3);
+      }
+      const sdt = dt * speed;
+      clock += sdt;
+
       ctx!.clearRect(0, 0, W, H);
-      if (SEASON === "winter") winter(now, dt);
-      else if (SEASON === "spring") spring(now, dt);
-      else if (SEASON === "summer") summer(now, dt);
-      else if (SEASON === "autumn") autumn(now, dt);
-      else network(dt, { dot: C.DOT, link: C.LINK, glow: C.GLOW });
+      if (opacity > 0.01) {
+        if (SEASON === "winter") winter(clock, sdt);
+        else if (SEASON === "spring") spring(clock, sdt);
+        else if (SEASON === "summer") summer(clock, sdt);
+        else if (SEASON === "autumn") autumn(clock, sdt);
+        else network(sdt, { dot: C.DOT, link: C.LINK, glow: C.GLOW });
+      }
       ctx!.globalAlpha = 1;
 
       if (!document.hidden) requestAnimationFrame(frame);

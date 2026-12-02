@@ -22,6 +22,8 @@ const year = new Date().getFullYear();
           LinkedIn
         </a>
       )}
+      <!-- Filled in and shown by Dots.astro; stays hidden without JS or with reduced motion. -->
+      <button type="button" class="dots-toggle" hidden></button>
     </nav>
     <p class="muted disclaimer">
       Views expressed here are my own and do not represent those of any past, present, or future
@@ -63,7 +65,19 @@ const year = new Date().getFullYear();
     color: var(--muted);
     text-decoration: none;
   }
-  .footer-links a:hover {
+  .footer-links a:hover,
+  .dots-toggle:hover {
     color: var(--accent);
+  }
+  .dots-toggle {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .dots-toggle[hidden] {
+    display: none;
   }
 </style>
