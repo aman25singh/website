@@ -51,15 +51,7 @@ const interests = [
           software, systems, and the things I'm learning. Part publication, part laboratory, kept
           deliberately plain so the writing does the work.
         </p>
-        <p class="interests">
-          Currently interested in{" "}
-          {interests.map((t, i) => (
-            <>
-              <span>{t}</span>
-              {i < interests.length - 1 ? ", " : "."}
-            </>
-          ))}
-        </p>
+        <p class="interests">Currently interested in {interests.join(", ")}.</p>
       </div>
     </div>
   </section>
@@ -139,9 +131,6 @@ const interests = [
   .interests {
     color: var(--muted);
     max-width: 58ch;
-  }
-  .interests span {
-    color: var(--muted);
   }
 
   .sections {
