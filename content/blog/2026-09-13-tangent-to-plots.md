@@ -31,9 +31,9 @@ It was perfect: a timer, arithmetic problems, and a score at the end. Nothing co
 
 Then I started wondering about something else. I didn't just want to know my score. I wanted to know **why** my score was what it was. Were there certain operations slowing me down? Was multiplication worse than division? Were larger numbers disproportionately expensive? Were there particular combinations of numbers that consistently caused hesitation?
 
-I had a suspicion that there were patterns hiding inside the answers.Part of this came from a weird thing I've noticed about myself since childhood: I don't like the number **7**. Not in a superstitious way. My brain just seems to take slightly longer when 7 is involved. `8 + 7`, `17 - 9`, multiples of 7; something about them feels less automatic than neighboring numbers.
+I had a suspicion that there were patterns hiding inside the answers. Part of this came from a weird thing I've noticed about myself since childhood: I don't like the number **7**. Not in a superstitious way. My brain just seems to take slightly longer when 7 is involved. `8 + 7`, `17 - 9`, multiples of 7; something about them feels less automatic than neighboring numbers.
 
-Maybe this was real. Maybe I was imagining it.But now I wanted data and this is where the original objective started falling apart.Instead of continuing to practice mental math so I could get better at mental math, I decided it would obviously be more productive to build an entire application that could measure how bad I was at mental math. So, I started working on a small arithmetic game.
+Maybe this was real. Maybe I was imagining it. But now I wanted data and this is where the original objective started falling apart. Instead of continuing to practice mental math so I could get better at mental math, I decided it would obviously be more productive to build an entire application that could measure how bad I was at mental math. So, I started working on a small arithmetic game.
 
 ## The Game
 
@@ -64,18 +64,18 @@ That last question created another tangent.
 
 ## The Plots
 
-Once I had data, naturally I wanted charts.At first this sounds trivial. Throw the results into a dataframe, call a plotting library, and look at a bar chart.But the more I played with it, the more I realized that plotting something and learning something from a plot are very different things.
+Once I had data, naturally I wanted charts. At first this sounds trivial. Throw the results into a dataframe, call a plotting library, and look at a bar chart. But the more I played with it, the more I realized that plotting something and learning something from a plot are very different things.
 
 So now I wasn't just thinking about a mental-math game anymore. I was thinking about what data I needed to collect, how much of it I needed, how to compare different kinds of questions, and eventually how I could visualize all of this without convincing myself that random noise was some profound discovery about my relationship with the number 7.
 
 So I started experimenting with different ways of looking at the same data: averages, distributions, operation breakdowns, rolling performance, response-time buckets, mistakes, and eventually combinations of these.
 
-And then, I didnt do any of it. I did not spend enough time practicing for the assessment and didnt finish the game either. Life got in the way, my attention moved somewhere else, and eventually I lost interest in the whole thing. The codebase ended up joining that very large category of side projects that were interesting enought to start but apparently not interesting enough to finishing them lol. It sat there for a couple of years. Which bring me to now.
+And then, I didn't do any of it. I did not spend enough time practicing for the assessment and didn't finish the game either. Life got in the way, my attention moved somewhere else, and eventually I lost interest in the whole thing. The codebase ended up joining that very large category of side projects that were interesting enough to start but apparently not interesting enough to finish lol. It sat there for a couple of years. Which brings me to now.
 
-## Opening the old Codebase
+## Opening the Old Codebase
 
-I'm going throught the project again in 2026, mostly out of curiosity. After spending some time on the code, parts of it seemed reasonable and some were like what was I tring to do ? I'm not trying to resurrect the original grand plan. The goal is very simple now, figure out what is worth salvaging, refactor it into a small web-based game something different than Zetamac.
+I'm going through the project again in 2026, mostly out of curiosity. After spending some time on the code, parts of it seemed reasonable and some were like what was I trying to do? I'm not trying to resurrect the original grand plan. The goal is very simple now, figure out what is worth salvaging, refactor it into a small web-based game, something different from Zetamac.
 
-Ideally, it should be simple enough to host for little to no money, work directly in a browser, and still keep enough of the original data collection idea that I can eventually answer some of those questions. But I'm trying very hard not to turn that into another giant project.Salvage the code. Make the game work. Put it on the web. Call it a day. lol.
+Ideally, it should be simple enough to host for little to no money, work directly in a browser, and still keep enough of the original data collection idea that I can eventually answer some of those questions. But I'm trying very hard not to turn that into another giant project. Salvage the code. Make the game work. Put it on the web. Call it a day. lol.
 
 Check out the codebase here: [Carry the One repository](https://github.com/aman25singh/carry-the-one)
