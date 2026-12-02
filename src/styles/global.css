@@ -38,9 +38,11 @@
   --accent-soft: #6c71c4; /* Solarized violet */
   --accent-contrast: #fdf6e3;
 
-  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-  --font-serif: "Fraunces", ui-serif, Georgia, "Times New Roman", serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-sans:
+    var(--font-inter, "Inter"), system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-serif: var(--font-fraunces, "Fraunces"), ui-serif, Georgia, "Times New Roman", serif;
+  --font-mono:
+    var(--font-plex-mono, "IBM Plex Mono"), ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* Type scale. Every text size on the site comes from here.
      serif = titles, sans = text, mono = metadata and labels. */
